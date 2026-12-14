@@ -64,7 +64,9 @@ static Carga gera_carga(const char *matricula) {
     int t = 0;
     for (int i = 0; i < c.n; i++) {
         Proc *p = &c.p[i];
-        snprintf(p->nome, sizeof p->nome, "P%d", i + 1);
+        p->nome[0] = 'P';
+        p->nome[1] = (char)('1' + i);
+        p->nome[2] = '\0';
         p->chegada = t;
         p->duracao = sorteia(1, 8);
         p->prioridade = sorteia(1, 5);
@@ -117,7 +119,7 @@ static int escolhe(Alg a, const Proc *p) {
 /* ---------- métricas de um processo ---------- */
 
 static int retorno(const Proc *p)  { return p->fim - p->chegada; }
-static int espera(const Proc *p)   { return p->inicio - p->chegada; }              /* tempo na fila */
+static int espera(const Proc *p)   { return p->fim - p->chegada - p->duracao; }   /* espera total na fila */
 static int resposta(const Proc *p) { return p->inicio - p->chegada; }           /* até a 1ª vez na CPU */
 
 /* ---------- simulação ---------- */
@@ -148,6 +150,7 @@ static Medias simula(Alg a, int quantum, Proc *p, int n, int imprime) {
         /* 3. escolha */
         if (cur == OCIOSO && nfila > 0) {
             cur = retira(escolhe(a, p));
+            fatia = 0;
         }
 
         /* 4. executa 1 tick */
